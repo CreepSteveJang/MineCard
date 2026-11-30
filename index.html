@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f14">
+  <title>MineCard — TCG Minecraft</title>
+  <meta name="description" content="MineCard, le TCG Minecraft : 1 468 cartes, 6 raretés, ouverture de boosters et collection complète. 10 boosters dans la réserve, +1 toutes les 10 minutes.">
+  <link rel="icon" type="image/png" href="assets/cards/grass_block.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="auth-locked">
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-glow bg-glow-a"></div>
+    <div class="bg-glow bg-glow-b"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-stars" id="bgStars"></div>
+    <div class="bg-horizon"></div>
+  </div>
+
+  <!-- ============================= COMPTES ============================= -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-glow auth-glow-a" aria-hidden="true"></div>
+    <div class="auth-glow auth-glow-b" aria-hidden="true"></div>
+
+    <div class="auth-layout">
+      <section class="auth-brand">
+        <div class="eyebrow"><span class="pixel-dot"></span> Série 1 · Overworld</div>
+        <h1>MINECARD<br><span class="text-grad">Ton compte, ta collection.</span></h1>
+        <p>Connecte-toi pour retrouver ta réserve de boosters, tes cartes et ton historique. Toute ta progression est sauvegardée automatiquement sur ton compte.</p>
+
+        <ul class="auth-points">
+          <li><span>10</span> boosters en réserve, +1 toutes les 10 minutes</li>
+          <li><span>1 468</span> cartes à collectionner</li>
+          <li><span>6</span> raretés, du Commun au Légendaire</li>
+        </ul>
+
+        <div class="auth-cards" aria-hidden="true">
+          <span class="auth-orb"></span>
+          <img src="assets/cards/ender_dragon_spawn_egg.png" alt="" class="auth-float af1">
+          <img src="assets/cards/netherite_sword.png" alt="" class="auth-float af2">
+          <img src="assets/cards/diamond.png" alt="" class="auth-float af3">
+          <img src="assets/cards/enchanted_golden_apple.png" alt="" class="auth-float af4">
+        </div>
+      </section>
+
+      <section class="auth-panel" id="authPanel">
+        <div class="auth-tabs" role="tablist" aria-label="Connexion ou création de compte">
+          <button class="auth-tab active" id="authTabLogin" type="button" data-auth-tab="login" role="tab" aria-selected="true">Connexion</button>
+          <button class="auth-tab" id="authTabRegister" type="button" data-auth-tab="register" role="tab" aria-selected="false">Créer un compte</button>
+        </div>
+
+        <p class="auth-status" id="authStatus" role="status" hidden></p>
+
+        <form class="auth-form" id="loginForm" autocomplete="on">
+          <label>
+            <span>Nom de joueur</span>
+            <input id="loginUsername" name="username" type="text" autocomplete="username" placeholder="Steve" maxlength="20" required>
+          </label>
+          <label>
+            <span>Mot de passe</span>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••" required>
+          </label>
+          <p class="auth-error" id="loginError" role="alert" hidden></p>
+          <button class="btn btn-primary btn-lg" type="submit">Se connecter</button>
+          <div class="auth-accounts" id="authAccountList" hidden></div>
+        </form>
+
+        <form class="auth-form" id="registerForm" autocomplete="on" hidden>
+          <label>
+            <span>Nom de joueur</span>
+            <input id="registerUsername" name="username" type="text" autocomplete="username" placeholder="Steve" maxlength="20" required>
+          </label>
+          <label>
+            <span>Mot de passe</span>
+            <input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="4 caractères minimum" minlength="4" required>
+          </label>
+          <label>
+            <span>Confirmer le mot de passe</span>
+            <input id="registerPassword2" name="password2" type="password" autocomplete="new-password" placeholder="Retape le mot de passe" minlength="4" required>
+          </label>
+          <label class="auth-check" id="legacyImportRow" hidden>
+            <input type="checkbox" id="legacyImport" checked>
+            <span>Importer la progression locale existante</span>
+          </label>
+          <p class="auth-error" id="registerError" role="alert" hidden></p>
+          <button class="btn btn-primary btn-lg" type="submit">Créer mon compte</button>
+        </form>
+
+        <p class="auth-note">Compte local à ce navigateur. Ton mot de passe est chiffré et ta progression reste liée à ce compte. Pense à exporter ta sauvegarde depuis l'onglet Stats pour la transférer.</p>
+      </section>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" type="button" data-nav="boosters" aria-label="MineCard — accueil">
+        <span class="brand-icon-wrap"><img src="assets/cards/grass_block.png" alt="" class="brand-icon"></span>
+        <span class="brand-text">
+          <span class="brand-name">MINECARD</span>
+          <span class="brand-sub">TRADING CARD GAME</span>
+        </span>
+      </button>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <button class="nav-btn active" type="button" data-nav="boosters">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 7h6M9 10h6M9 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 3v18M16 3v18" stroke="currentColor" stroke-width="1.2" opacity=".45"/></svg>
+          <span>Boosters</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="collection">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          <span>Collection</span>
+          <span class="nav-count" id="navCollectionCount">0</span>
+        </button>
+        <button class="nav-btn" type="button" data-nav="stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Stats</span>
+        </button>
+      </nav>
+
+      <div class="header-tools">
+        <div class="account-wrap">
+          <button class="account-btn" id="accountBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Mon compte">
+            <span class="account-avatar" id="accountAvatar">?</span>
+            <span class="account-name" id="accountName">Joueur</span>
+            <svg class="account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="account-menu" id="accountMenu" role="menu" hidden>
+            <div class="account-menu-head">
+              <span class="account-avatar account-avatar-lg" id="accountMenuAvatar">?</span>
+              <div>
+                <strong id="accountMenuName">Joueur</strong>
+                <span id="accountMenuSince">Compte local</span>
+              </div>
+            </div>
+            <div class="account-menu-stats">
+              <span id="accountMenuUnique">0 carte</span>
+              <span id="accountMenuOpened">0 booster</span>
+            </div>
+            <button class="account-menu-item" id="accountSwitchBtn" type="button" role="menuitem">Changer de compte</button>
+            <button class="account-menu-item danger" id="accountLogoutBtn" type="button" role="menuitem">Se déconnecter</button>
+          </div>
+        </div>
+        <button class="icon-btn" id="soundToggle" type="button" aria-label="Couper le son" title="Couper le son">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l4 4m0-4l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="booster-chip" title="Boosters disponibles">
+          <span class="mini-pack" aria-hidden="true"><span></span></span>
+          <strong id="headerBoosterCount">10</strong><span class="muted">/10</span>
+        </div>
+        <div class="timer-chip" id="headerTimer" title="Prochain booster">
+          <span class="timer-dot" id="timerDot"></span>
+          <span id="headerTimerText">Plein</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ============================= BOOSTERS ============================= -->
+    <section class="view active" id="view-boosters" data-view="boosters">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pixel-dot"></span> Série 1 · Overworld</div>
+          <h1>Ouvre. Collectionne.<br><span class="text-grad">Deviens légendaire.</span></h1>
+          <p>1 468 cartes inspirées de Minecraft, des blocs les plus communs aux créatures les plus rares. Ouvre tes boosters, complète ton inventaire et trouve les cartes légendaires.</p>
+          <div class="hero-stats">
+            <div><strong id="heroUnique">0</strong><span>cartes uniques</span></div>
+            <div><strong id="heroOpened">0</strong><span>boosters ouverts</span></div>
+            <div><strong id="heroCompletion">0%</strong><span>collection</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-orb"></span>
+          <img src="assets/cards/ender_dragon_spawn_egg.png" alt="" class="float-card fc1">
+          <img src="assets/cards/netherite_sword.png" alt="" class="float-card fc2">
+          <img src="assets/cards/diamond.png" alt="" class="float-card fc3">
+          <img src="assets/cards/enchanted_golden_apple.png" alt="" class="float-card fc4">
+          <img src="assets/cards/warden_spawn_egg.png" alt="" class="float-card fc5">
+        </div>
+      </div>
+
+      <div class="booster-layout">
+        <section class="panel pack-panel">
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">Booster</span>
+              <h2>Pack Série 1</h2>
+            </div>
+            <span class="pill">5 cartes</span>
+          </div>
+
+          <div class="pack-stage">
+            <div class="pack-stack" id="packStack">
+              <div class="pack-back pb2"></div>
+              <div class="pack-back pb1"></div>
+            </div>
+          </div>
+
+          <div class="reserve">
+            <div class="reserve-head">
+              <span>Réserve</span>
+              <strong id="reserveCount">10 / 10</strong>
+            </div>
+            <div class="pips" id="reservePips" aria-label="Boosters disponibles"></div>
+            <button class="btn btn-primary btn-lg" id="openBoosterBtn" type="button">
+              <span class="btn-label">Ouvrir un booster</span>
+              <span class="btn-key">Espace</span>
+            </button>
+            <div class="regen" id="regenLine">
+              <div class="regen-top">
+                <span class="regen-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+                <span id="regenText">Réserve pleine</span>
+                <strong id="regenTime"></strong>
+              </div>
+              <div class="regen-bar"><span id="regenBar"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="side-column">
+          <section class="panel progress-panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Progression</span>
+                <h2>Ta collection</h2>
+              </div>
+            </div>
+            <div class="progress-main">
+              <div class="ring" id="collectionRing" style="--p:0">
+                <div class="ring-inner">
+                  <strong id="ringPercent">0%</strong>
+                  <span>complété</span>
+                </div>
+              </div>
+              <div class="progress-stats">
+                <div><strong id="sideUnique">0</strong><span>/ 1 468 uniques</span></div>
+                <div><strong id="sideTotal">0</strong><span>cartes possédées</span></div>
+                <div><strong id="sideDupes">0</strong><span>doublons</span></div>
+              </div>
+            </div>
+            <div class="mini-progress" id="rarityMiniBars"></div>
+          </section>
+
+          <section class="panel odds-panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Butin</span>
+                <h2>Chances par booster</h2>
+              </div>
+              <span class="pill pill-soft">4 + 1 garantie</span>
+            </div>
+            <div class="rarity-odds" id="rarityOdds"></div>
+            <p class="hint">Chaque booster contient 4 cartes aléatoires + 1 carte Rare ou mieux garantie. La réserve se remplit d'1 booster toutes les 10 minutes.</p>
+          </section>
+        </div>
+      </div>
+
+      <section class="panel recent-panel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">Historique</span>
+            <h2>Dernières trouvailles</h2>
+          </div>
+          <button class="link-btn" type="button" data-nav="collection">Voir la collection <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="recent-grid" id="recentGrid"></div>
+      </section>
+    </section>
+
+    <!-- ============================= COLLECTION ============================= -->
+    <section class="view" id="view-collection" data-view="collection">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow"><span class="pixel-dot"></span> Collection</div>
+          <h1>Le grand inventaire</h1>
+          <p>Toutes les cartes de la Série 1. Les cartes non possédées restent visibles, estompées, pour te donner des objectifs.</p>
+        </div>
+        <div class="collection-summary">
+          <div class="summary-top"><strong id="collectionUnique">0</strong><span>/ 1 468</span></div>
+          <div class="summary-bar"><span id="collectionBar"></span></div>
+          <span class="summary-sub" id="collectionPercent">0% complété</span>
+        </div>
+      </div>
+
+      <div class="toolbar panel">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="search" placeholder="Rechercher une carte, un item, une créature…" autocomplete="off" aria-label="Rechercher une carte">
+          <button class="clear-search" id="clearSearch" type="button" aria-label="Effacer la recherche" hidden>×</button>
+        </div>
+        <div class="filter-row">
+          <div class="chips" id="rarityFilters" role="group" aria-label="Filtrer par rareté"></div>
+          <select id="categoryFilter" class="select" aria-label="Filtrer par catégorie">
+            <option value="all">Toutes les catégories</option>
+          </select>
+          <select id="sortSelect" class="select" aria-label="Trier les cartes">
+            <option value="number">Numéro de carte</option>
+            <option value="rarity">Rareté (décroissante)</option>
+            <option value="name">Nom (A → Z)</option>
+            <option value="power">Puissance</option>
+            <option value="owned">Possédées d'abord</option>
+          </select>
+          <label class="toggle">
+            <input type="checkbox" id="ownedOnly">
+            <span class="toggle-track"><span></span></span>
+            <span>Possédées</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="collection-meta">
+        <span id="collectionResults">0 cartes</span>
+        <button class="link-btn" type="button" id="resetFilters">Réinitialiser les filtres</button>
+      </div>
+      <div class="card-grid" id="cardGrid"></div>
+      <div class="empty-state" id="collectionEmpty" hidden>
+        <span class="empty-icon">⌕</span>
+        <h3>Aucune carte trouvée</h3>
+        <p>Essaie un autre nom, une autre rareté ou désactive le filtre « Possédées ».</p>
+      </div>
+      <div class="load-more-wrap" id="loadMoreWrap">
+        <button class="btn btn-ghost" id="loadMoreBtn" type="button">Afficher plus de cartes</button>
+        <span id="loadMoreInfo"></span>
+      </div>
+    </section>
+
+    <!-- ============================= STATS ============================= -->
+    <section class="view" id="view-stats" data-view="stats">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow"><span class="pixel-dot"></span> Statistiques</div>
+          <h1>Ton aventure en chiffres</h1>
+          <p>Suis ta progression, tes meilleures raretés et l'historique de tes ouvertures.</p>
+        </div>
+      </div>
+
+      <div class="stat-cards">
+        <article class="stat-card accent-green">
+          <span class="stat-label">Boosters ouverts</span>
+          <strong id="statOpened">0</strong>
+          <span class="stat-sub">depuis le début</span>
+        </article>
+        <article class="stat-card accent-blue">
+          <span class="stat-label">Cartes uniques</span>
+          <strong id="statUnique">0</strong>
+          <span class="stat-sub" id="statUniqueSub">sur 1 468</span>
+        </article>
+        <article class="stat-card accent-purple">
+          <span class="stat-label">Collection</span>
+          <strong id="statCompletion">0%</strong>
+          <span class="stat-sub">complétée</span>
+        </article>
+        <article class="stat-card accent-gold">
+          <span class="stat-label">Légendaires</span>
+          <strong id="statLegendary">0</strong>
+          <span class="stat-sub" id="statLegendarySub">sur 44</span>
+        </article>
+      </div>
+
+      <div class="stats-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <div><span class="panel-kicker">Raretés</span><h2>Progression par rareté</h2></div>
+          </div>
+          <div class="rarity-progress" id="rarityProgress"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div><span class="panel-kicker">Catégories</span><h2>Répartition</h2></div>
+          </div>
+          <div class="category-breakdown" id="categoryBreakdown"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><span class="panel-kicker">Journal</span><h2>Dernières ouvertures</h2></div>
+          <span class="pill pill-soft" id="historyCount">0 ouverture</span>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <section class="panel save-panel">
+        <div>
+          <span class="panel-kicker">Sauvegarde</span>
+          <h2>Options & sauvegarde</h2>
+          <p>Ta progression est enregistrée sur ton compte, dans ce navigateur. Exporte-la pour la conserver ou la transférer sur un autre appareil.</p>
+        </div>
+        <div class="save-actions">
+          <button class="btn btn-ghost" id="exportBtn" type="button">Exporter</button>
+          <button class="btn btn-ghost" id="importBtn" type="button">Importer</button>
+          <button class="btn btn-danger" id="resetBtn" type="button">Réinitialiser</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- ============================= OUVERTURE ============================= -->
+  <div class="overlay" id="openingOverlay" hidden>
+    <div class="overlay-bg"></div>
+    <button class="overlay-close" id="closeOpening" type="button" aria-label="Fermer l'ouverture">×</button>
+    <div class="opening-stage" id="openingStage">
+      <div class="opening-head">
+        <span class="eyebrow" id="openingEyebrow">Booster · Série 1</span>
+        <h2 id="openingTitle">Un nouveau booster !</h2>
+        <p id="openingSubtitle">Clique sur le pack pour révéler tes 5 cartes.</p>
+      </div>
+
+      <div class="opening-pack-wrap" id="openingPackWrap">
+        <div class="opening-rays" aria-hidden="true"></div>
+        <div class="opening-pack-slot" id="openingPackSlot"></div>
+        <button class="pack pack-large" id="openingPack" type="button" aria-label="Ouvrir le booster">
+          <span class="pack-crimp pack-crimp-top"></span>
+          <span class="pack-body">
+            <span class="pack-shine"></span>
+            <span class="pack-brand">MINECARD</span>
+            <span class="pack-serie">SÉRIE 1</span>
+            <span class="creeper-face" aria-hidden="true">
+              <span class="cf-eye cf-eye-l"></span>
+              <span class="cf-eye cf-eye-r"></span>
+              <span class="cf-mouth"></span>
+            </span>
+            <span class="pack-footer"><b>5</b> CARTES</span>
+          </span>
+          <span class="pack-crimp pack-crimp-bottom"></span>
+        </button>
+      </div>
+
+      <div class="reveal-area" id="revealArea" hidden>
+        <div class="reveal-grid" id="revealGrid"></div>
+        <div class="reveal-actions" id="revealActions">
+          <button class="btn btn-primary" id="revealAllBtn" type="button">Tout révéler</button>
+          <button class="btn btn-ghost" id="skipRevealBtn" type="button">Passer</button>
+        </div>
+        <div class="reveal-summary" id="revealSummary" hidden>
+          <div class="summary-numbers">
+            <div><strong id="summaryNew">0</strong><span>nouvelles cartes</span></div>
+            <div><strong id="summaryDupes">0</strong><span>doublons</span></div>
+            <div><strong id="summaryBest">—</strong><span>meilleure rareté</span></div>
+          </div>
+          <div class="summary-actions">
+            <button class="btn btn-primary" id="openAnotherBtn" type="button">Ouvrir un autre</button>
+            <button class="btn btn-ghost" id="viewCollectionBtn" type="button">Voir la collection</button>
+          </div>
+          <p class="overlay-timer" id="overlayTimer"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================= DÉTAIL CARTE ============================= -->
+  <div class="modal" id="cardModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalCardName">
+      <button class="modal-close" type="button" data-close-modal aria-label="Fermer le détail">×</button>
+      <div id="modalCardContent"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+  <script src="data/cards.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
